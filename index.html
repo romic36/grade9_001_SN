@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Database Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: "Scholarly Neutrals" - A palette of warm grays, off-white, and a deep, reassuring blue for accents. This creates a calm, academic, and focused learning environment. -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive, non-linear study guide. The structure uses thematic sections presented as cards that users can navigate to via a top navigation bar. This was chosen over a linear document to allow students to jump directly to the topic they want to review. Key interactions include hover-to-reveal definitions for key terms (like digital flashcards) and clickable elements in a visual diagram to reinforce the concept of relationships, making the learning process more engaging and self-directed. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Core Concepts (Database, Table, Field, Record) -> Goal: Inform/Memorize -> Viz/Method: Interactive "Flashcard" Grid -> Interaction: Hover or click on a term to reveal its definition. Justification: This active recall method is more effective for learning definitions than passive reading. Library/Method: HTML/Tailwind/JS.
+        - Report Info: Relational Database Example -> Goal: Explain Relationships -> Viz/Method: Interactive HTML/CSS Diagram -> Interaction: Clicking on the "common field" in the diagram highlights it in both tables and displays an explanatory text box. Justification: Visually demonstrating the link is more powerful than text alone and interaction solidifies the concept. Library/Method: HTML/Tailwind/JS.
+        - Report Info: Key Term Summary -> Goal: Review -> Viz/Method: Accordion List -> Interaction: Click to expand each term for its definition. Justification: An accordion keeps the summary section clean and allows students to test themselves by trying to remember the definition before clicking. Library/Method: HTML/Tailwind/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .nav-link {
+            transition: color 0.2s, border-bottom-color 0.2s;
+        }
+        .flashcard {
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        .flashcard .front, .flashcard .back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flashcard .back {
+            transform: rotateY(180deg);
+        }
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .interactive-diagram-element {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .interactive-diagram-element.highlight {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5);
+            transform: scale(1.05);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-gray-900">
+                Database Guide
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#what-is-a-database" class="nav-link text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-600">What is a Database?</a>
+                <a href="#building-blocks" class="nav-link text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-600">Building Blocks</a>
+                <a href="#relationships" class="nav-link text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-600">Relationships</a>
+                <a href="#summary" class="nav-link text-gray-600 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-600">Summary</a>
+            </div>
+            <div class="md:hidden">
+                <select id="mobile-nav" class="bg-gray-200 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                    <option value="#what-is-a-database">What is a Database?</option>
+                    <option value="#building-blocks">Building Blocks</option>
+                    <option value="#relationships">Relationships</option>
+                    <option value="#summary">Summary</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <section id="what-is-a-database" class="mb-16">
+            <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">What is a Database?</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-6">This section introduces the core idea of a database. Think of it as a smart, digital filing cabinet. Its job is to store information in an organized way so that we, and our computers, can find and use that information quickly and easily. You interact with databases every day!</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                        <span class="text-4xl">📱</span>
+                        <h3 class="font-semibold text-xl mt-2">Phone Apps</h3>
+                        <p class="text-gray-600 mt-1">Your contacts, photos, and game scores are all stored in a database on your phone.</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg border border-green-200">
+                        <span class="text-4xl">📚</span>
+                        <h3 class="font-semibold text-xl mt-2">Library Catalogs</h3>
+                        <p class="text-gray-600 mt-1">When you search for a book online, you're searching a database of all the library's books.</p>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-lg border border-yellow-200">
+                        <span class="text-4xl">🎓</span>
+                        <h3 class="font-semibold text-xl mt-2">School Portals</h3>
+                        <p class="text-gray-600 mt-1">Your grades and attendance are kept in a school database that you can access online.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="building-blocks" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2">The Building Blocks of a Database</h2>
+            <p class="text-lg text-gray-600 text-center max-w-3xl mx-auto mb-8">Every database is built from a few key parts. This section breaks down these fundamental components. Interact with the cards below to learn about each one. Think of them as digital flashcards to test your knowledge.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Flashcards -->
+                <div class="flashcard-container h-64 perspective-1000">
+                    <div class="flashcard relative w-full h-full cursor-pointer">
+                        <div class="front absolute w-full h-full bg-white rounded-lg shadow-md flex items-center justify-center p-6 text-center flex-col">
+                            <span class="text-5xl mb-3">🗂️</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Table</h3>
+                            <p class="text-blue-600 mt-2 font-medium">Click to reveal</p>
+                        </div>
+                        <div class="back absolute w-full h-full bg-blue-600 text-white rounded-lg shadow-md flex items-center justify-center p-6 text-center">
+                            <p>A container that holds a specific type of information, like a single spreadsheet. For example, a "Students" table.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flashcard-container h-64 perspective-1000">
+                    <div class="flashcard relative w-full h-full cursor-pointer">
+                        <div class="front absolute w-full h-full bg-white rounded-lg shadow-md flex items-center justify-center p-6 text-center flex-col">
+                            <span class="text-5xl mb-3">🏷️</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Field</h3>
+                             <p class="text-blue-600 mt-2 font-medium">Click to reveal</p>
+                        </div>
+                        <div class="back absolute w-full h-full bg-blue-600 text-white rounded-lg shadow-md flex items-center justify-center p-6 text-center">
+                            <p>A column in a table that defines a specific piece of information, like 'Full Name' or 'Student ID'.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flashcard-container h-64 perspective-1000">
+                    <div class="flashcard relative w-full h-full cursor-pointer">
+                        <div class="front absolute w-full h-full bg-white rounded-lg shadow-md flex items-center justify-center p-6 text-center flex-col">
+                            <span class="text-5xl mb-3">📝</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Record</h3>
+                             <p class="text-blue-600 mt-2 font-medium">Click to reveal</p>
+                        </div>
+                        <div class="back absolute w-full h-full bg-blue-600 text-white rounded-lg shadow-md flex items-center justify-center p-6 text-center">
+                            <p>A single row in a table that contains a complete entry for one item, like all the information for a single student.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flashcard-container h-64 perspective-1000">
+                    <div class="flashcard relative w-full h-full cursor-pointer">
+                        <div class="front absolute w-full h-full bg-white rounded-lg shadow-md flex items-center justify-center p-6 text-center flex-col">
+                           <span class="text-5xl mb-3">#️⃣</span>
+                            <h3 class="text-2xl font-bold text-gray-900">Data Type</h3>
+                             <p class="text-blue-600 mt-2 font-medium">Click to reveal</p>
+                        </div>
+                        <div class="back absolute w-full h-full bg-blue-600 text-white rounded-lg shadow-md flex items-center justify-center p-6 text-center">
+                            <p>A rule for a field that specifies what kind of information it can hold, such as Text, Number, or Date.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="relationships" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2">How Tables Talk to Each Other</h2>
+            <p class="text-lg text-gray-600 text-center max-w-3xl mx-auto mb-8">A relational database is powerful because it can link, or "relate," multiple tables. This is more efficient than keeping all information in one giant table. This section shows you how it works. Click the highlighted 'Member ID' fields in the diagram below to see how the connection is made.</p>
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16">
+                    <!-- Table 1 -->
+                    <div class="w-full max-w-sm">
+                        <div class="bg-gray-700 text-white font-bold p-3 rounded-t-lg text-center">Library Members</div>
+                        <div class="border-2 border-t-0 border-gray-700 rounded-b-lg">
+                            <div class="p-3 border-b-2 border-gray-700 bg-gray-200"><strong>Member ID</strong> (Primary Key)</div>
+                            <div id="member-id-1" class="interactive-diagram-element p-3 border-b-2 border-gray-700 bg-blue-100">101</div>
+                            <div class="p-3 border-b-2 border-gray-700 bg-gray-50">Juan Dela Cruz</div>
+                            <div class="p-3 bg-gray-50">123 Rizal St.</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Relationship Visual -->
+                    <div class="text-5xl text-blue-500 font-bold hidden lg:block">↔️</div>
+                     <div class="text-5xl text-blue-500 font-bold block lg:hidden">↕️</div>
+
+                    <!-- Table 2 -->
+                     <div class="w-full max-w-sm">
+                        <div class="bg-gray-700 text-white font-bold p-3 rounded-t-lg text-center">Books Checked Out</div>
+                        <div class="border-2 border-t-0 border-gray-700 rounded-b-lg">
+                            <div class="p-3 border-b-2 border-gray-700 bg-gray-200"><strong>Book Title</strong></div>
+                            <div class="p-3 border-b-2 border-gray-700 bg-gray-50">The Noli Me Tángere</div>
+                            <div class="p-3 border-b-2 border-gray-700 bg-gray-200"><strong>Member ID</strong> (Foreign Key)</div>
+                            <div id="member-id-2" class="interactive-diagram-element p-3 bg-blue-100">101</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="explanation-box" class="mt-8 text-center bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg opacity-0 transition-opacity duration-500">
+                    <p><strong>The Common Field!</strong> The `Member ID` is the special field that appears in both tables. It acts as a key to link a member from the `Library Members` table to a book in the `Books Checked Out` table. This is the "relation" in a relational database!</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="summary" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2">Summary of Key Terms</h2>
+            <p class="text-lg text-gray-600 text-center max-w-3xl mx-auto mb-8">Here’s a quick review of all the important terms from the lesson. Click on each term to expand it and check your understanding.</p>
+            <div class="max-w-2xl mx-auto">
+                <div class="accordion-item bg-white rounded-lg shadow-md mb-3">
+                    <button class="accordion-header w-full text-left p-4 font-semibold text-lg flex justify-between items-center">
+                        Database
+                        <span class="accordion-icon text-blue-500 text-2xl transform transition-transform duration-300">-</span>
+                    </button>
+                    <div class="accordion-content px-4">
+                        <p class="py-4 border-t border-gray-200">An organized collection of data, like a digital filing cabinet.</p>
+                    </div>
+                </div>
+                <div class="accordion-item bg-white rounded-lg shadow-md mb-3">
+                    <button class="accordion-header w-full text-left p-4 font-semibold text-lg flex justify-between items-center">
+                        Table
+                        <span class="accordion-icon text-blue-500 text-2xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content px-4">
+                        <p class="py-4 border-t border-gray-200">A structured container for a specific set of data (like a spreadsheet).</p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white rounded-lg shadow-md mb-3">
+                    <button class="accordion-header w-full text-left p-4 font-semibold text-lg flex justify-between items-center">
+                        Field
+                        <span class="accordion-icon text-blue-500 text-2xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content px-4">
+                        <p class="py-4 border-t border-gray-200">A column header that defines what kind of information is stored.</p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white rounded-lg shadow-md mb-3">
+                    <button class="accordion-header w-full text-left p-4 font-semibold text-lg flex justify-between items-center">
+                        Record
+                        <span class="accordion-icon text-blue-500 text-2xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content px-4">
+                        <p class="py-4 border-t border-gray-200">A single row of complete information in a table.</p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white rounded-lg shadow-md mb-3">
+                    <button class="accordion-header w-full text-left p-4 font-semibold text-lg flex justify-between items-center">
+                        Relational Database
+                        <span class="accordion-icon text-blue-500 text-2xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div class="accordion-content px-4">
+                        <p class="py-4 border-t border-gray-200">A database that uses a common field to link multiple tables together.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8">
+        <p class="text-gray-500">Keep this guide handy and remember to ask questions if you ever get confused. Great job today!</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Navigation
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', (e) => {
+                window.location.hash = e.target.value;
+            });
+
+            // Flashcard interaction
+            const flashcards = document.querySelectorAll('.flashcard');
+            flashcards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('is-flipped');
+                });
+            });
+
+            // Interactive Diagram
+            const memberId1 = document.getElementById('member-id-1');
+            const memberId2 = document.getElementById('member-id-2');
+            const explanationBox = document.getElementById('explanation-box');
+            
+            const diagramElements = [memberId1, memberId2];
+
+            diagramElements.forEach(el => {
+                el.addEventListener('click', () => {
+                    memberId1.classList.toggle('highlight');
+                    memberId2.classList.toggle('highlight');
+                    
+                    if(memberId1.classList.contains('highlight')) {
+                        explanationBox.style.opacity = '1';
+                    } else {
+                        explanationBox.style.opacity = '0';
+                    }
+                });
+            });
+
+            // Accordion
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const icon = item.querySelector('.accordion-icon');
+
+                header.addEventListener('click', () => {
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+                    // Close all other items
+                    accordionItems.forEach(otherItem => {
+                        if (otherItem !== item) {
+                            otherItem.querySelector('.accordion-content').style.maxHeight = '0px';
+                            otherItem.querySelector('.accordion-content').style.paddingTop = '0';
+                            otherItem.querySelector('.accordion-content').style.paddingBottom = '0';
+                            otherItem.querySelector('.accordion-icon').textContent = '+';
+                            otherItem.querySelector('.accordion-icon').style.transform = 'rotate(0deg)';
+                        }
+                    });
+
+                    // Toggle current item
+                    if (isOpen) {
+                        content.style.maxHeight = '0px';
+                        content.style.paddingTop = '0';
+                        content.style.paddingBottom = '0';
+                        icon.textContent = '+';
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        content.style.paddingTop = '1rem';
+                        content.style.paddingBottom = '1rem';
+                        icon.textContent = '-';
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+             // Open the first accordion item by default
+            if (accordionItems.length > 0) {
+                const firstHeader = accordionItems[0].querySelector('.accordion-header');
+                firstHeader.click();
+                firstHeader.click(); // Click twice to ensure it's closed initially
+                // Now click it once to open it
+                 setTimeout(() => {
+                    firstHeader.click();
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
